@@ -1,487 +1,559 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using ROGGER.Datos;
+using ROGGER.Entidades;
+using ROGGER.Mundo;
 
-namespace ROGGER
+namespace ROGGER;
+
+public class Game1 : Game
 {
-    public class Game1 : Game
+    private readonly GraphicsDeviceManager graphics;
+    private SpriteBatch spriteBatch;
+
+    private GestorRecursos recursos;
+    private readonly MapaNivel mapa = new();
+    private readonly Camara camara = new();
+    private readonly Dificultad dificultad = new();
+    private readonly GestorColisiones colisiones = new();
+    private readonly ColaAparicion cola = new();
+
+    private readonly Jugador jugador = new();
+
+    private readonly GestorArchivos archivos = new();
+    private readonly ArbolUsuario arbol = new();
+
+    private List<PerfilUsuario> usuarios = new();
+    private PerfilUsuario usuarioActual;
+
+    private KeyboardState tecladoAnterior;
+
+    private int ultimaFilaGenerada = -1;
+    private int distanciaMaxima;
+    private int puntaje;
+    private int muertes;
+
+    private double tiempoJugado;
+    private bool datosGuardados;
+
+    private readonly Random random = new();
+
+    private const int Celda = 64;
+    private const int Columnas = 12;
+    private const int AnchoMundo = Celda * Columnas;
+
+    public Game1()
     {
-        private GraphicsDeviceManager graphics;
-        private SpriteBatch spriteBatch;
+        graphics = new GraphicsDeviceManager(this);
 
-        private GestorRecursos recursos;
-        private Sprites sprites;
+        graphics.PreferredBackBufferWidth = 768;
+        graphics.PreferredBackBufferHeight = 768;
 
-        private Jugador jugador;
-        private MapaNivel mapa;
+        Content.RootDirectory = "Content";
+        IsMouseVisible = true;
+        Window.Title = "ROGGER";
+    }
 
-        private List<Carril> carriles;
+    protected override void Initialize()
+    {
+        usuarios = archivos.CargarUsuarios();
 
-        private GestorColisiones colisiones;
-        private Dificultad dificultad;
+        Ordenamiento.Insercion(usuarios);
 
-        private GestorArchivos archivos;
-        private ArbolUsuario arbol;
-        private PerfilUsuario perfil;
+        foreach (PerfilUsuario usuario in usuarios)
+            arbol.Insertar(usuario);
 
-        private Ordenamiento ordenamiento;
-        private Busqueda busqueda;
+        usuarioActual = Busqueda.Binaria(
+            usuarios,
+            Environment.UserName);
 
-        private Texture2D pixel;
-
-        private Random random;
-
-        private int puntaje;
-        private int mejorPuntaje;
-
-        private double tiempoJugado;
-
-        private bool juegoPausado;
-        private bool resultadoGuardado;
-
-        private KeyboardState tecladoAnterior;
-
-        public Game1()
+        if (usuarioActual == null)
         {
-            graphics = new GraphicsDeviceManager(this);
-
-            Content.RootDirectory = "Content";
-
-            graphics.PreferredBackBufferWidth = 800;
-            graphics.PreferredBackBufferHeight = 720;
-
-            IsMouseVisible = true;
-        }
-
-        protected override void Initialize()
-        {
-            mapa = new MapaNivel();
-
-            carriles = new List<Carril>();
-
-            colisiones = new GestorColisiones();
-
-            dificultad = new Dificultad();
-
-            archivos = new GestorArchivos();
-
-            arbol = new ArbolUsuario();
-
-            ordenamiento = new Ordenamiento();
-
-            busqueda = new Busqueda();
-
-            random = new Random();
-
-            List<PerfilUsuario> usuarios = archivos.Cargar();
-
-            foreach (PerfilUsuario usuario in usuarios)
-                arbol.Insertar(usuario);
-
-            perfil = arbol.Buscar("Jugador");
-
-            if (perfil == null)
-                perfil = new PerfilUsuario("Jugador");
-
-            mejorPuntaje = perfil.HighScore;
-
-            base.Initialize();
-        }
-
-        protected override void LoadContent()
-        {
-            spriteBatch = new SpriteBatch(GraphicsDevice);
-
-            recursos = new GestorRecursos();
-
-            recursos.Cargar(Content);
-
-            sprites = new Sprites();
-
-            sprites.Cargar(recursos);
-
-            jugador = new Jugador(sprites.Sapo);
-
-            pixel = new Texture2D(GraphicsDevice, 1, 1);
-
-            pixel.SetData(new[] { Color.White });
-
-            CrearEscenario();
-        }
-
-        private void CrearEscenario()
-        {
-            carriles.Clear();
-
-            for (int fila = 5; fila <= 9; fila++)
+            usuarioActual = new PerfilUsuario
             {
-                Carril carril = new Carril(
-                    TipoCarril.Carretera,
-                    new Rectangle(0, fila * 40, 800, 40)
-                );
+                Nombre = Environment.UserName
+            };
 
-                carriles.Add(carril);
-            }
-
-            for (int fila = 11; fila <= 15; fila++)
-            {
-                Carril carril = new Carril(
-                    TipoCarril.Agua,
-                    new Rectangle(0, fila * 40, 800, 40)
-                );
-
-                carriles.Add(carril);
-            }
-
-            CrearObjetos();
+            usuarios.Add(usuarioActual);
+            Ordenamiento.Insercion(usuarios);
         }
 
-        private void CrearObjetos()
+        GenerarFilasHasta(30);
+
+        base.Initialize();
+    }
+
+    protected override void LoadContent()
+    {
+        spriteBatch = new SpriteBatch(GraphicsDevice);
+        recursos = new GestorRecursos(Content);
+    }
+
+    protected override void Update(GameTime gameTime)
+    {
+        KeyboardState teclado = Keyboard.GetState();
+
+        if (teclado.IsKeyDown(Keys.Escape))
         {
-            foreach (Carril carril in carriles)
+            GuardarDatos();
+            Exit();
+            return;
+        }
+
+        float delta = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+        tiempoJugado += delta;
+
+        jugador.IntentarMover(teclado, tecladoAnterior);
+        jugador.Actualizar(delta);
+
+        int filaJugador = jugador.Fila;
+
+        GenerarFilasHasta(filaJugador + 28);
+
+        mapa.EliminarFilasAnteriores(
+            Math.Max(0, filaJugador - 18));
+
+        foreach (Carril carril in mapa.Carriles)
+        {
+            foreach (ObjetoMovil objeto in carril.Objetos)
             {
-                int direccion = random.Next(0, 2) == 0 ? -1 : 1;
-
-                float velocidadBase = random.Next(70, 130);
-
-                float velocidad =
-                    dificultad.ObtenerVelocidad(velocidadBase);
-
-                for (int i = 0; i < 3; i++)
-                {
-                    int x = i * 300;
-
-                    Rectangle area = new Rectangle(
-                        x,
-                        carril.Area.Y,
-                        90,
-                        36
-                    );
-
-                    ObjetoMovil objeto;
-
-                    if (carril.Tipo == TipoCarril.Carretera)
-                    {
-                        Texture2D textura = ObtenerVehiculo();
-
-                        objeto = new Vehiculo(
-                            textura,
-                            area,
-                            velocidad,
-                            direccion
-                        );
-                    }
-                    else
-                    {
-                        Texture2D textura = sprites.TroncoLargo;
-
-                        objeto = new Tronco(
-                            textura,
-                            area,
-                            velocidad * 0.7f,
-                            direccion
-                        );
-                    }
-
-                    carril.AgregarObjeto(objeto);
-                }
+                objeto.Actualizar(delta, AnchoMundo);
             }
         }
 
-        private Texture2D ObtenerVehiculo()
+        camara.Seguir(jugador.Y);
+
+        Carril carrilActual = mapa.ObtenerCarril(filaJugador);
+
+        if (!jugador.Saltando)
         {
-            int tipo = random.Next(0, 5);
+            CausaMuerte causa = colisiones.Comprobar(
+                jugador,
+                carrilActual);
 
-            switch (tipo)
+            if (causa != CausaMuerte.Ninguna)
             {
-                case 0:
-                    return sprites.AutoAmarillo;
-
-                case 1:
-                    return sprites.AutoAzul;
-
-                case 2:
-                    return sprites.AutoRojo;
-
-                case 3:
-                    return sprites.Camion;
-
-                default:
-                    return sprites.Colectivo;
+                muertes++;
+                jugador.ReiniciarPosicion(causa);
             }
         }
 
-        protected override void Update(GameTime gameTime)
+        distanciaMaxima = Math.Max(
+            distanciaMaxima,
+            jugador.Fila);
+
+        puntaje = distanciaMaxima * 10 +
+                  jugador.Saltos * 2;
+
+        tecladoAnterior = teclado;
+
+        base.Update(gameTime);
+    }
+
+    private void GenerarFilasHasta(int filaObjetivo)
+    {
+        while (ultimaFilaGenerada < filaObjetivo)
         {
-            KeyboardState teclado = Keyboard.GetState();
+            ultimaFilaGenerada++;
 
-            if (teclado.IsKeyDown(Keys.Escape))
-                Exit();
-
-            if (teclado.IsKeyDown(Keys.P) &&
-                tecladoAnterior.IsKeyUp(Keys.P))
-            {
-                juegoPausado = !juegoPausado;
-            }
-
-            if (juegoPausado)
-            {
-                tecladoAnterior = teclado;
-                base.Update(gameTime);
-                return;
-            }
-
-            tiempoJugado +=
-                gameTime.ElapsedGameTime.TotalSeconds;
-
-            jugador.Actualizar();
-
-            foreach (Carril carril in carriles)
-                carril.Actualizar(gameTime);
-
-            ComprobarLimites();
-
-            ComprobarCarretera();
-
-            ComprobarAgua(gameTime);
-
-            ComprobarProgreso();
-
-            puntaje = dificultad.Seccion * 100
-                + jugador.CarrilesPasados * 10;
-
-            if (puntaje > mejorPuntaje)
-                mejorPuntaje = puntaje;
-
-            tecladoAnterior = teclado;
-
-            base.Update(gameTime);
+            cola.Agregar(ultimaFilaGenerada);
         }
 
-        private void ComprobarLimites()
+        while (cola.IntentarObtener(out int fila))
         {
-            if (jugador.Area.X < 0 ||
-                jugador.Area.Right > 800 ||
-                jugador.Area.Y < 0 ||
-                jugador.Area.Bottom > 720)
-            {
-                PerderVida();
-            }
-        }
-
-        private void ComprobarCarretera()
-        {
-            int fila = jugador.Area.Y / 40;
-
-            foreach (Carril carril in carriles)
-            {
-                if (carril.Tipo != TipoCarril.Carretera)
-                    continue;
-
-                if (fila != carril.Area.Y / 40)
-                    continue;
-
-                if (colisiones.HayColision(
-                    jugador.Area, carril.Objetos))
-                {
-                    PerderVida();
-                    return;
-                }
-            }
-        }
-
-        private void ComprobarAgua(GameTime gameTime)
-        {
-            int fila = jugador.Area.Y / 40;
-
-            foreach (Carril carril in carriles)
-            {
-                if (carril.Tipo != TipoCarril.Agua)
-                    continue;
-
-                if (fila != carril.Area.Y / 40)
-                    continue;
-
-                bool apoyado = false;
-
-                foreach (ObjetoMovil objeto in carril.Objetos)
-                {
-                    if (jugador.Area.Intersects(objeto.Area))
-                    {
-                        apoyado = true;
-
-                        float segundos = (float)
-                            gameTime.ElapsedGameTime.TotalSeconds;
-
-                        int movimiento = (int)(
-                            objeto.Velocidad *
-                            objeto.Direccion *
-                            segundos
-                        );
-
-                        jugador.Area = new Rectangle(
-                            jugador.Area.X + movimiento,
-                            jugador.Area.Y,
-                            jugador.Area.Width,
-                            jugador.Area.Height
-                        );
-
-                        break;
-                    }
-                }
-
-                if (!apoyado)
-                {
-                    PerderVida();
-                    return;
-                }
-            }
-        }
-
-        private void ComprobarProgreso()
-        {
-            if (jugador.Area.Y <= 160)
-            {
-                dificultad.Aumentar();
-
-                jugador.CarrilesPasados += 5;
-
-                jugador.ReiniciarPosicion();
-
-                CrearEscenario();
-            }
-        }
-
-        private void PerderVida()
-        {
-            jugador.Muertes++;
-
-            jugador.ReiniciarPosicion();
-
-            // La partida continúa.
-            // No se pierde la sección ni la dificultad.
-        }
-
-        private void GuardarResultado()
-        {
-            if (resultadoGuardado)
-                return;
-
-            resultadoGuardado = true;
-
-            perfil.Saltos += jugador.Saltos;
-            perfil.CarrilesPasados += jugador.CarrilesPasados;
-            perfil.Muertes += jugador.Muertes;
-
-            perfil.TiempoJugado += tiempoJugado;
-
-            perfil.ActualizarPuntaje(puntaje);
-
-            List<PerfilUsuario> usuarios = archivos.Cargar();
-
-            ordenamiento.OrdenarPorInsercion(usuarios);
-
-            int posicion = busqueda.BusquedaBinaria(
-                usuarios,
-                perfil.Nombre
-            );
-
-            if (posicion >= 0)
-            {
-                PerfilUsuario anterior = usuarios[posicion];
-
-                anterior.HighScore = Math.Max(
-                    anterior.HighScore,
-                    perfil.HighScore
-                );
-
-                anterior.Saltos = perfil.Saltos;
-                anterior.CarrilesPasados = perfil.CarrilesPasados;
-                anterior.Muertes = perfil.Muertes;
-                anterior.TiempoJugado = perfil.TiempoJugado;
-            }
-            else
-            {
-                usuarios.Add(perfil);
-            }
-
-            ordenamiento.OrdenarPorInsercion(usuarios);
-
-            archivos.Guardar(usuarios);
-        }
-
-        protected override void Draw(GameTime gameTime)
-        {
-            GraphicsDevice.Clear(Color.Black);
-
-            spriteBatch.Begin();
-
-            mapa.Dibujar(
-                spriteBatch,
-                sprites.Pasto,
-                sprites.Calle,
-                sprites.Agua
-            );
-
-            foreach (Carril carril in carriles)
-                carril.Dibujar(spriteBatch);
-
-            jugador.Dibujar(spriteBatch);
-
-            DibujarInterfaz();
-
-            spriteBatch.End();
-
-            base.Draw(gameTime);
-        }
-
-        private void DibujarInterfaz()
-        {
-            // Indicador de sección.
-            spriteBatch.Draw(
-                pixel,
-                new Rectangle(
-                    10,
-                    10,
-                    dificultad.Seccion * 10,
-                    12
-                ),
-                Color.LimeGreen
-            );
-
-            // Indicador de puntaje.
-            spriteBatch.Draw(
-                pixel,
-                new Rectangle(
-                    10,
-                    30,
-                    Math.Min(puntaje, 700),
-                    8
-                ),
-                Color.Gold
-            );
-
-            // Indicador de pausa.
-            if (juegoPausado)
-            {
-                spriteBatch.Draw(
-                    pixel,
-                    new Rectangle(200, 250, 400, 150),
-                    Color.DarkSlateGray
-                );
-            }
-        }
-
-        protected override void OnExiting(
-            object sender,
-            ExitingEventArgs args)
-        {
-            GuardarResultado();
-
-            base.OnExiting(sender, args);
+            Carril nuevoCarril = CrearCarril(fila);
+            mapa.AgregarCarril(nuevoCarril);
         }
     }
-}
 
+    private Carril CrearCarril(int fila)
+    {
+        TipoCarril tipo;
+
+        if (fila <= 2)
+        {
+            tipo = TipoCarril.Pasto;
+        }
+        else
+        {
+            int eleccion = random.Next(100);
+
+            if (eleccion < 34)
+                tipo = TipoCarril.Pasto;
+            else if (eleccion < 61)
+                tipo = TipoCarril.Calle;
+            else if (eleccion < 91)
+                tipo = TipoCarril.Agua;
+            else
+                tipo = TipoCarril.Ladrillo;
+        }
+
+        Carril carril = new(fila, tipo);
+
+        if (tipo == TipoCarril.Calle)
+            CrearVehiculos(carril, fila);
+
+        if (tipo == TipoCarril.Agua)
+            CrearPlataformas(carril, fila);
+
+        return carril;
+    }
+
+    private void CrearVehiculos(Carril carril, int fila)
+    {
+        int sentido = fila % 2 == 0 ? 1 : -1;
+
+        float multiplicador =
+            dificultad.ObtenerMultiplicador(distanciaMaxima);
+
+        float velocidad =
+            random.Next(90, 145) * multiplicador;
+
+        TipoObjeto[] vehiculos =
+        {
+            TipoObjeto.AutoAmarillo,
+            TipoObjeto.AutoAzul,
+            TipoObjeto.AutoRojo,
+            TipoObjeto.Camion,
+            TipoObjeto.Colectivo
+        };
+
+        for (int i = 0; i < 2; i++)
+        {
+            TipoObjeto tipo =
+                vehiculos[random.Next(vehiculos.Length)];
+
+            int ancho = tipo switch
+            {
+                TipoObjeto.Camion => 160,
+                TipoObjeto.Colectivo => 190,
+                _ => 110
+            };
+
+            float x = i == 0 ? -ancho : 450;
+
+            carril.Objetos.Add(
+                new Vehiculo(
+                    tipo,
+                    x,
+                    ObtenerYFila(fila),
+                    ancho,
+                    Celda,
+                    velocidad,
+                    sentido));
+        }
+    }
+
+    private void CrearPlataformas(Carril carril, int fila)
+    {
+        int sentido = fila % 2 == 0 ? 1 : -1;
+
+        float multiplicador =
+            dificultad.ObtenerMultiplicador(distanciaMaxima);
+
+        float velocidad =
+            random.Next(45, 75) * multiplicador;
+
+        int eleccion = random.Next(5);
+
+        if (eleccion == 0)
+        {
+            carril.Objetos.Add(
+                new Tronco(
+                    TipoObjeto.TroncoCorto,
+                    -120,
+                    ObtenerYFila(fila),
+                    130,
+                    velocidad,
+                    sentido));
+
+            carril.Objetos.Add(
+                new Tronco(
+                    TipoObjeto.TroncoCorto,
+                    400,
+                    ObtenerYFila(fila),
+                    130,
+                    velocidad,
+                    sentido));
+        }
+        else if (eleccion == 1)
+        {
+            carril.Objetos.Add(
+                new Tronco(
+                    TipoObjeto.TroncoMediano,
+                    -180,
+                    ObtenerYFila(fila),
+                    210,
+                    velocidad,
+                    sentido));
+        }
+        else if (eleccion == 2)
+        {
+            carril.Objetos.Add(
+                new Tronco(
+                    TipoObjeto.TroncoLargo,
+                    -250,
+                    ObtenerYFila(fila),
+                    300,
+                    velocidad,
+                    sentido));
+        }
+        else if (eleccion == 3)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                carril.Objetos.Add(
+                    new Tortuga(
+                        i * 100,
+                        ObtenerYFila(fila),
+                        velocidad,
+                        sentido));
+            }
+        }
+        else
+        {
+            carril.Objetos.Add(
+                new Cocodrilo(
+                    -180,
+                    ObtenerYFila(fila),
+                    220,
+                    velocidad,
+                    sentido));
+        }
+
+        if (fila % 5 == 0)
+        {
+            carril.Objetos.Add(
+                new Tronco(
+                    TipoObjeto.Nenufar,
+                    random.Next(0, 650),
+                    ObtenerYFila(fila),
+                    Celda,
+                    velocidad,
+                    sentido));
+        }
+    }
+
+    private float ObtenerYFila(int fila)
+    {
+        return -(fila - 1) * Celda;
+    }
+
+    protected override void Draw(GameTime gameTime)
+    {
+        GraphicsDevice.Clear(Color.DarkGreen);
+
+        spriteBatch.Begin(
+            samplerState: SamplerState.PointClamp);
+
+        DibujarMundo();
+
+        jugador.Dibujar(
+            spriteBatch,
+            recursos.Sprites.ObtenerSapo(jugador.Direccion),
+            camara.Posicion);
+
+        spriteBatch.End();
+
+        base.Draw(gameTime);
+    }
+
+    private void DibujarMundo()
+    {
+        foreach (Carril carril in mapa.Carriles
+                     .OrderBy(c => c.Fila))
+        {
+            float y = ObtenerYFila(carril.Fila) -
+                      camara.Posicion.Y;
+
+            Texture2D terreno = ObtenerTexturaTerreno(
+                carril,
+                y);
+
+            spriteBatch.Draw(
+                terreno,
+                new Rectangle(
+                    0,
+                    (int)y,
+                    AnchoMundo,
+                    Celda),
+                Color.White);
+
+            if (carril.Tipo == TipoCarril.Calle)
+                DibujarLineasCalle(y);
+
+            if (carril.Tipo == TipoCarril.Pasto)
+                DibujarDecoracion(carril, y);
+
+            if (carril.Tipo == TipoCarril.Agua)
+                DibujarNenufares(carril, y);
+
+            foreach (ObjetoMovil objeto in carril.Objetos)
+            {
+                Texture2D textura = ObtenerTexturaObjeto(objeto);
+
+                objeto.Dibujar(
+                    spriteBatch,
+                    textura,
+                    camara.Posicion);
+            }
+        }
+    }
+
+    private Texture2D ObtenerTexturaTerreno(
+        Carril carril,
+        float y)
+    {
+        return carril.Tipo switch
+        {
+            TipoCarril.Agua =>
+                ((carril.Fila % 2 == 0)
+                    ? recursos.Sprites.Agua1
+                    : recursos.Sprites.Agua2),
+
+            TipoCarril.Calle => recursos.Sprites.Calle,
+
+            TipoCarril.Ladrillo => recursos.Sprites.Ladrillo,
+
+            _ => recursos.Sprites.Pasto
+        };
+    }
+
+    private Texture2D ObtenerTexturaObjeto(
+        ObjetoMovil objeto)
+    {
+        if (objeto is Vehiculo vehiculo)
+            return recursos.Sprites.ObtenerObjeto(vehiculo.Tipo);
+
+        if (objeto is Tronco tronco)
+        {
+            if (tronco.Tipo == TipoObjeto.Nenufar)
+                return recursos.Sprites.Nenufar;
+
+            return recursos.Sprites.ObtenerObjeto(tronco.Tipo);
+        }
+
+        if (objeto is Tortuga tortuga)
+        {
+            return tortuga.EstadoVisual switch
+            {
+                0 => recursos.Sprites.Tortuga,
+                1 => recursos.Sprites.Tortuga2,
+                _ => recursos.Sprites.Tortuga3
+            };
+        }
+
+        if (objeto is Cocodrilo)
+            return recursos.Sprites.Cocodrilo;
+
+        return recursos.Sprites.Nenufar;
+    }
+
+    private void DibujarLineasCalle(float y)
+    {
+        Texture2D linea =
+            recursos.Sprites.Linea1;
+
+        for (int x = 0; x < AnchoMundo; x += 128)
+        {
+            spriteBatch.Draw(
+                linea,
+                new Rectangle(
+                    x,
+                    (int)y + 30,
+                    64,
+                    6),
+                Color.White);
+        }
+    }
+
+    private void DibujarDecoracion(Carril carril, float y)
+    {
+        for (int columna = 0; columna < Columnas; columna++)
+        {
+            int semilla = Math.Abs(
+                (carril.Fila * 17 + columna * 31) % 100);
+
+            if (semilla > 17)
+                continue;
+
+            Texture2D textura = semilla switch
+            {
+                < 4 => recursos.Sprites.RocaGrande,
+                < 8 => recursos.Sprites.RocaPequena,
+                < 11 => recursos.Sprites.Arbusto,
+                < 13 => recursos.Sprites.FlorAmarilla,
+                < 15 => recursos.Sprites.FlorBlanca,
+                _ => recursos.Sprites.FlorRoja
+            };
+
+            spriteBatch.Draw(
+                textura,
+                new Rectangle(
+                    columna * Celda,
+                    (int)y,
+                    Celda,
+                    Celda),
+                Color.White);
+        }
+    }
+
+    private void DibujarNenufares(Carril carril, float y)
+    {
+        if (carril.Fila % 3 != 0)
+            return;
+
+        int columna = Math.Abs(carril.Fila * 7) % Columnas;
+
+        spriteBatch.Draw(
+            recursos.Sprites.Nenufar2,
+            new Rectangle(
+                columna * Celda,
+                (int)y,
+                Celda,
+                Celda),
+            Color.White);
+    }
+
+    private void GuardarDatos()
+    {
+        if (datosGuardados || usuarioActual == null)
+            return;
+
+        datosGuardados = true;
+
+        usuarioActual.HighScore = Math.Max(
+            usuarioActual.HighScore,
+            puntaje);
+
+        usuarioActual.MejorDistancia = Math.Max(
+            usuarioActual.MejorDistancia,
+            distanciaMaxima);
+
+        usuarioActual.TotalSaltos += jugador.Saltos;
+
+        usuarioActual.TotalCarriles +=
+            jugador.CarrilesSuperados;
+
+        usuarioActual.TotalMuertes += muertes;
+
+        usuarioActual.PartidasJugadas++;
+
+        usuarioActual.TiempoJugadoSegundos += tiempoJugado;
+
+        archivos.GuardarUsuarios(usuarios);
+    }
+
+    protected override void OnExiting(
+        object sender,
+        Microsoft.Xna.Framework.ExitingEventArgs args)
+    {
+        GuardarDatos();
+        base.OnExiting(sender, args);
+    }
+}

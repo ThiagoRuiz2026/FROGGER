@@ -1,79 +1,66 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
+using System.Text.Json;
 
-namespace ROGGER
+namespace ROGGER.Datos;
+
+public class GestorArchivos
 {
-    public class GestorArchivos
+    private readonly string carpeta =
+        Path.Combine(
+            AppDomain.CurrentDomain.BaseDirectory,
+            "Usuarios");
+
+    private string RutaArchivo =>
+        Path.Combine(carpeta, "usuarios.json");
+
+    public GestorArchivos()
     {
-        private string ruta = "usuarios.txt";
+        Directory.CreateDirectory(carpeta);
+    }
 
-        public void Guardar(List<PerfilUsuario> usuarios)
+    public List<PerfilUsuario> CargarUsuarios()
+    {
+        if (!File.Exists(RutaArchivo))
+            return new List<PerfilUsuario>();
+
+        try
         {
-            using (StreamWriter escritor =
-                new StreamWriter(ruta, false))
-            {
-                foreach (PerfilUsuario usuario in usuarios)
-                {
-                    escritor.WriteLine(
-                        usuario.Nombre + "|" +
-                        usuario.HighScore + "|" +
-                        usuario.Saltos + "|" +
-                        usuario.CarrilesPasados + "|" +
-                        usuario.Muertes + "|" +
-                        usuario.TiempoJugado.ToString(
-                            CultureInfo.InvariantCulture)
-                    );
-                }
-            }
+            string contenido = File.ReadAllText(RutaArchivo);
+
+            return JsonSerializer.Deserialize<List<PerfilUsuario>>(
+                contenido) ?? new List<PerfilUsuario>();
         }
-
-        public List<PerfilUsuario> Cargar()
+        catch
         {
-            List<PerfilUsuario> usuarios =
-                new List<PerfilUsuario>();
+            return new List<PerfilUsuario>();
+        }
+    }
 
-            if (!File.Exists(ruta))
-                return usuarios;
-
-            foreach (string linea in File.ReadAllLines(ruta))
+    public void GuardarUsuarios(List<PerfilUsuario> usuarios)
+    {
+        string json = JsonSerializer.Serialize(
+            usuarios,
+            new JsonSerializerOptions
             {
-                string[] datos = linea.Split('|');
+                WriteIndented = true
+            });
 
-                if (datos.Length != 6)
-                    continue;
+        File.WriteAllText(RutaArchivo, json);
 
-                try
-                {
-                    PerfilUsuario usuario =
-                        new PerfilUsuario(datos[0]);
+        string rutaTxt = Path.Combine(carpeta, "usuarios.txt");
 
-                    usuario.HighScore = int.Parse(datos[1]);
-                    usuario.Saltos = int.Parse(datos[2]);
-                    usuario.CarrilesPasados = int.Parse(datos[3]);
-                    usuario.Muertes = int.Parse(datos[4]);
+        using StreamWriter escritor = new(rutaTxt);
 
-                    usuario.TiempoJugado = double.Parse(
-                        datos[5],
-                        CultureInfo.InvariantCulture
-                    );
-
-                    usuarios.Add(usuario);
-                }
-                catch (FormatException)
-                {
-                    continue;
-                }
-            }
-
-            return usuarios;
+        foreach (PerfilUsuario usuario in usuarios)
+        {
+            escritor.WriteLine(
+                $"{usuario.Nombre};{usuario.HighScore};" +
+                $"{usuario.MejorDistancia};{usuario.TotalSaltos};" +
+                $"{usuario.TotalCarriles};{usuario.TotalMuertes};" +
+                $"{usuario.PartidasJugadas};" +
+                $"{usuario.TiempoJugadoSegundos}");
         }
     }
 }
-
-
-
-
-
-

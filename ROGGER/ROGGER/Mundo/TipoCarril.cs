@@ -1,9 +1,9 @@
-﻿namespace ROGGER
+﻿namespace ROGGER.Mundo;
+
+public enum TipoCarril
 {
-    public enum TipoCarril
-    {
-        Pasto,
-        Carretera,
-        Agua
-    }
+    Pasto,
+    Agua,
+    Calle,
+    Ladrillo
 }

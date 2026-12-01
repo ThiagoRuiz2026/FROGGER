@@ -1,23 +1,19 @@
 ﻿using Microsoft.Xna.Framework;
 
-namespace ROGGER
+namespace ROGGER.Mundo;
+
+public class Camara
 {
-    public class Camara
+    public Vector2 Posicion { get; private set; }
+
+    private const float AlturaJugador = 512f;
+
+    public void Seguir(float posicionY)
     {
-        public Vector2 Posicion { get; set; }
+        float objetivoY = posicionY - AlturaJugador;
 
-        public Matrix ObtenerTransformacion()
-        {
-            return Matrix.CreateTranslation(
-                -Posicion.X,
-                -Posicion.Y,
-                0
-            );
-        }
-
-        public void Seguir(Vector2 objetivo)
-        {
-            Posicion = objetivo;
-        }
+        Posicion = new Vector2(
+            0,
+            MathHelper.Lerp(Posicion.Y, objetivoY, 0.18f));
     }
 }

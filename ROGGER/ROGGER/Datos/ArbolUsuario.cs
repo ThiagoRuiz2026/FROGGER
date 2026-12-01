@@ -1,85 +1,85 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace ROGGER
+namespace ROGGER.Datos;
+
+public class ArbolUsuario
 {
-    public class ArbolUsuario
+    private NodoArbol raiz;
+
+    public void Insertar(PerfilUsuario usuario)
     {
-        public NodoArbol Raiz { get; private set; }
+        raiz = InsertarRecursivo(raiz, usuario);
+    }
 
-        public void Insertar(PerfilUsuario usuario)
-        {
-            Raiz = InsertarRecursivo(Raiz, usuario);
-        }
+    private NodoArbol InsertarRecursivo(
+        NodoArbol actual,
+        PerfilUsuario usuario)
+    {
+        if (actual == null)
+            return new NodoArbol(usuario);
 
-        private NodoArbol InsertarRecursivo(
-            NodoArbol actual, PerfilUsuario usuario)
-        {
-            if (actual == null)
-                return new NodoArbol(usuario);
+        int comparacion = string.Compare(
+            usuario.Nombre,
+            actual.Usuario.Nombre,
+            StringComparison.OrdinalIgnoreCase);
 
-            int resultado = string.Compare(
-                usuario.Nombre,
-                actual.Usuario.Nombre,
-                StringComparison.OrdinalIgnoreCase
-            );
+        if (comparacion < 0)
+            actual.Izquierda = InsertarRecursivo(
+                actual.Izquierda, usuario);
 
-            if (resultado < 0)
-                actual.Izquierda =
-                    InsertarRecursivo(actual.Izquierda, usuario);
+        else if (comparacion > 0)
+            actual.Derecha = InsertarRecursivo(
+                actual.Derecha, usuario);
 
-            else if (resultado > 0)
-                actual.Derecha =
-                    InsertarRecursivo(actual.Derecha, usuario);
+        else
+            actual.Usuario = usuario;
 
-            return actual;
-        }
+        return actual;
+    }
 
-        public PerfilUsuario Buscar(string nombre)
-        {
-            return BuscarRecursivo(Raiz, nombre);
-        }
+    public PerfilUsuario Buscar(string nombre)
+    {
+        return BuscarRecursivo(raiz, nombre);
+    }
 
-        private PerfilUsuario BuscarRecursivo(
-            NodoArbol actual, string nombre)
-        {
-            if (actual == null)
-                return null;
+    private PerfilUsuario BuscarRecursivo(
+        NodoArbol actual,
+        string nombre)
+    {
+        if (actual == null)
+            return null;
 
-            int resultado = string.Compare(
-                nombre,
-                actual.Usuario.Nombre,
-                StringComparison.OrdinalIgnoreCase
-            );
+        int comparacion = string.Compare(
+            nombre,
+            actual.Usuario.Nombre,
+            StringComparison.OrdinalIgnoreCase);
 
-            if (resultado == 0)
-                return actual.Usuario;
+        if (comparacion == 0)
+            return actual.Usuario;
 
-            if (resultado < 0)
-                return BuscarRecursivo(actual.Izquierda, nombre);
+        if (comparacion < 0)
+            return BuscarRecursivo(actual.Izquierda, nombre);
 
-            return BuscarRecursivo(actual.Derecha, nombre);
-        }
+        return BuscarRecursivo(actual.Derecha, nombre);
+    }
 
-        public List<PerfilUsuario> ObtenerOrdenados()
-        {
-            List<PerfilUsuario> lista =
-                new List<PerfilUsuario>();
+    public List<PerfilUsuario> ObtenerOrdenados()
+    {
+        List<PerfilUsuario> resultado = new();
+        RecorrerEnOrden(raiz, resultado);
+        return resultado;
+    }
 
-            Recorrer(Raiz, lista);
+    private void RecorrerEnOrden(
+        NodoArbol actual,
+        List<PerfilUsuario> resultado)
+    {
+        if (actual == null)
+            return;
 
-            return lista;
-        }
-
-        private void Recorrer(
-            NodoArbol actual, List<PerfilUsuario> lista)
-        {
-            if (actual == null)
-                return;
-
-            Recorrer(actual.Izquierda, lista);
-            lista.Add(actual.Usuario);
-            Recorrer(actual.Derecha, lista);
-        }
+        RecorrerEnOrden(actual.Izquierda, resultado);
+        resultado.Add(actual.Usuario);
+        RecorrerEnOrden(actual.Derecha, resultado);
     }
 }

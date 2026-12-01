@@ -1,33 +1,57 @@
-﻿using System.Collections.Generic;
+﻿using System.Linq;
 using Microsoft.Xna.Framework;
+using ROGGER.Entidades;
 
-namespace ROGGER
+namespace ROGGER.Mundo;
+
+public class GestorColisiones
 {
-    public class GestorColisiones
+    public CausaMuerte Comprobar(
+        Jugador jugador,
+        Carril carril)
     {
-        public bool HayColision(Rectangle jugador,
-            List<ObjetoMovil> objetos)
-        {
-            foreach (ObjetoMovil objeto in objetos)
-            {
-                if (jugador.Intersects(objeto.Area))
-                    return true;
-            }
+        if (carril == null)
+            return CausaMuerte.Ninguna;
 
-            return false;
+        Rectangle cajaJugador = jugador.Caja;
+
+        if (carril.Tipo == TipoCarril.Calle)
+        {
+            foreach (ObjetoMovil objeto in carril.Objetos)
+            {
+                if (objeto is Vehiculo &&
+                    objeto.Caja.Intersects(cajaJugador))
+                {
+                    return CausaMuerte.Atropellado;
+                }
+            }
         }
 
-        public ObjetoMovil ObtenerColision(Rectangle jugador,
-            List<ObjetoMovil> objetos)
+        if (carril.Tipo == TipoCarril.Agua)
         {
-            foreach (ObjetoMovil objeto in objetos)
+            ObjetoMovil plataforma = carril.Objetos.FirstOrDefault(
+                objeto =>
+                    objeto.EsPlataforma &&
+                    objeto.EsSolido &&
+                    objeto.Caja.Intersects(cajaJugador));
+
+            if (plataforma == null)
+                return CausaMuerte.Ahogado;
+
+            if (plataforma is Cocodrilo cocodrilo &&
+                cocodrilo.BocaAbierta &&
+                cocodrilo.CajaCabeza.Intersects(cajaJugador))
             {
-                if (jugador.Intersects(objeto.Area))
-                    return objeto;
+                return CausaMuerte.Cocodrilo;
             }
 
-            return null;
+            jugador.PlataformaActual = plataforma;
         }
+        else
+        {
+            jugador.PlataformaActual = null;
+        }
+
+        return CausaMuerte.Ninguna;
     }
 }
-

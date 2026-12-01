@@ -1,31 +1,21 @@
-﻿namespace ROGGER
+﻿using System;
+
+namespace ROGGER.Mundo;
+
+public class Dificultad
 {
-    public class Dificultad
+    public int ObtenerNivel(int distancia)
     {
-        public int Seccion { get; private set; }
+        return Math.Min(10, 1 + distancia / 20);
+    }
 
-        public float Multiplicador
-        {
-            get
-            {
-                return 1f + (Seccion - 1) * 0.5f;
-            }
-        }
+    public float ObtenerMultiplicador(int distancia)
+    {
+        return 1f + Math.Min(2.5f, distancia * 0.012f);
+    }
 
-        public Dificultad()
-        {
-            Seccion = 1;
-        }
-
-        public void Aumentar()
-        {
-            Seccion++;
-        }
-
-        public float ObtenerVelocidad(float velocidadBase)
-        {
-            return velocidadBase * Multiplicador;
-        }
+    public float ObtenerVelocidad(float velocidadBase, int distancia)
+    {
+        return velocidadBase * ObtenerMultiplicador(distancia);
     }
 }
-

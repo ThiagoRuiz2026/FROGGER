@@ -1,10 +1,9 @@
-﻿namespace ROGGER
+﻿namespace ROGGER.Mundo;
+
+public enum CausaMuerte
 {
-    public enum CausaMuerte
-    {
-        Vehiculo,
-        Agua,
-        Cocodrilo,
-        FueraDelMapa
-    }
+Ninguna,
+Atropellado,
+Ahogado,
+Cocodrilo
 }

@@ -1,38 +1,32 @@
 ﻿using System.Collections.Generic;
 
-namespace ROGGER
+namespace ROGGER.Mundo;
+
+public class ColaAparicion
 {
-    public class ColaAparicion
+    private readonly Queue<int> filas = new();
+
+    public int Cantidad => filas.Count;
+
+    public void Agregar(int fila)
     {
-        private Queue<int> cola;
+        filas.Enqueue(fila);
+    }
 
-        public ColaAparicion()
+    public bool IntentarObtener(out int fila)
+    {
+        if (filas.Count > 0)
         {
-            cola = new Queue<int>();
+            fila = filas.Dequeue();
+            return true;
         }
 
-        public void Agregar(int carril)
-        {
-            cola.Enqueue(carril);
-        }
+        fila = -1;
+        return false;
+    }
 
-        public int ObtenerSiguiente()
-        {
-            if (cola.Count == 0)
-                return -1;
-
-            return cola.Dequeue();
-        }
-
-        public bool EstaVacia()
-        {
-            return cola.Count == 0;
-        }
-
-        public int Cantidad()
-        {
-            return cola.Count;
-        }
+    public void Limpiar()
+    {
+        filas.Clear();
     }
 }
-

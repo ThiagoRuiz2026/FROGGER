@@ -1,10 +1,8 @@
-﻿namespace ROGGER
+﻿namespace ROGGER.Entidades;
+public enum Direccion
 {
-    public enum Direccion
-    {
-        Arriba,
-        Abajo,
-        Izquierda,
-        Derecha
-    }
+    Arriba,
+    Abajo,
+    Izquierda,
+    derecha
 }

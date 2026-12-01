@@ -1,28 +1,17 @@
-﻿namespace ROGGER
+﻿namespace ROGGER.Datos;
+
+public class PerfilUsuario
 {
-    public class PerfilUsuario
-    {
-        public string Nombre { get; set; }
-        public int HighScore { get; set; }
-        public int Saltos { get; set; }
-        public int CarrilesPasados { get; set; }
-        public int Muertes { get; set; }
-        public double TiempoJugado { get; set; }
+    public string Nombre { get; set; } = "";
 
-        public PerfilUsuario(string nombre)
-        {
-            Nombre = nombre;
-            HighScore = 0;
-            Saltos = 0;
-            CarrilesPasados = 0;
-            Muertes = 0;
-            TiempoJugado = 0;
-        }
+    public int HighScore { get; set; }
+    public int MejorDistancia { get; set; }
 
-        public void ActualizarPuntaje(int puntaje)
-        {
-            if (puntaje > HighScore)
-                HighScore = puntaje;
-        }
-    }
+    public int TotalSaltos { get; set; }
+    public int TotalCarriles { get; set; }
+    public int TotalMuertes { get; set; }
+
+    public int PartidasJugadas { get; set; }
+
+    public double TiempoJugadoSegundos { get; set; }
 }

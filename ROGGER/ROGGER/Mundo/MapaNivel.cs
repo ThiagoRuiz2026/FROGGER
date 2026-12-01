@@ -1,63 +1,52 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
-namespace ROGGER
+namespace ROGGER.Mundo;
+
+public class MapaNivel
 {
-    public class MapaNivel
+    private readonly Dictionary<int, Carril> carriles = new();
+
+    private readonly TipoCarril[,] matriz =
+        new TipoCarril[256, 12];
+
+    public IEnumerable<Carril> Carriles => carriles.Values;
+
+    public bool ContieneFila(int fila)
     {
-        public int[,] Matriz { get; private set; }
+        return carriles.ContainsKey(fila);
+    }
 
-        public int Filas = 18;
-        public int Columnas = 20;
-        public int TamanoCasilla = 40;
+    public Carril ObtenerCarril(int fila)
+    {
+        return carriles.TryGetValue(fila, out Carril carril)
+            ? carril
+            : null;
+    }
 
-        public MapaNivel()
+    public void AgregarCarril(Carril carril)
+    {
+        carriles[carril.Fila] = carril;
+
+        int indice = Math.Abs(carril.Fila % 256);
+
+        for (int columna = 0; columna < 12; columna++)
+            matriz[indice, columna] = carril.Tipo;
+    }
+
+    public TipoCarril ObtenerTipoCelda(int fila, int columna)
+    {
+        return matriz[Math.Abs(fila % 256), columna];
+    }
+
+    public void EliminarFilasAnteriores(int filaMinima)
+    {
+        foreach (int fila in carriles.Keys
+                     .Where(f => f < filaMinima)
+                     .ToList())
         {
-            Matriz = new int[Filas, Columnas];
-            GenerarMapa();
-        }
-
-        public void GenerarMapa()
-        {
-            for (int fila = 0; fila < Filas; fila++)
-            {
-                for (int columna = 0; columna < Columnas; columna++)
-                {
-                    if (fila >= 5 && fila <= 9)
-                        Matriz[fila, columna] = 1;
-                    else if (fila >= 11 && fila <= 15)
-                        Matriz[fila, columna] = 2;
-                    else
-                        Matriz[fila, columna] = 0;
-                }
-            }
-        }
-
-        public void Dibujar(SpriteBatch batch,
-            Texture2D pasto, Texture2D calle, Texture2D agua)
-        {
-            for (int fila = 0; fila < Filas; fila++)
-            {
-                for (int columna = 0; columna < Columnas; columna++)
-                {
-                    Texture2D textura = pasto;
-
-                    if (Matriz[fila, columna] == 1)
-                        textura = calle;
-
-                    if (Matriz[fila, columna] == 2)
-                        textura = agua;
-
-                    Rectangle destino = new Rectangle(
-                        columna * TamanoCasilla,
-                        fila * TamanoCasilla,
-                        TamanoCasilla,
-                        TamanoCasilla
-                    );
-
-                    batch.Draw(textura, destino, Color.White);
-                }
-            }
+            carriles.Remove(fila);
         }
     }
 }

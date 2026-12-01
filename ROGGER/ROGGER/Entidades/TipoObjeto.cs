@@ -1,12 +1,16 @@
-﻿namespace ROGGER
+﻿namespace ROGGER.Entidades;
+
+public enum TipoObjeto
 {
-    public enum TIpoObjeto
-    {
-        Auto,
-        Camion,
-        Colectivo,
-        Tronco,
-        Tortuga,
-        Cocodrilo
-    }
+    AutoAmarillo,
+    AutoAzul,
+    AutoRojo,
+    Camion,
+    Colectivo,
+    TroncoCorto,
+    TroncoMediano,
+    TroncoLargo,
+    Tortuga,
+    Cocodrilo,
+    Nenufar
 }
