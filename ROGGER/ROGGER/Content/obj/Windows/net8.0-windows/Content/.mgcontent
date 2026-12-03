@@ -10,6 +10,9 @@
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Auto_amarillo.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Auto_azul.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Auto_rojo.png</File>
+    <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/boton_jugar.png</File>
+    <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/boton_logro.png</File>
+    <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/boton_salir.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Calle.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Camion.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Cocodrilo.png</File>
@@ -17,11 +20,13 @@
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/flores_amarilla.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/flores_blancas.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/flores_roja.png</File>
+    <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Fuente.spritefont</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Ladrillo.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Linea1.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Linea2.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Nenufar.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Nenufar2.png</File>
+    <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/pantalla_inicio.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Pasto.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Roca_grande.png</File>
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Roca_pequeña.png</File>
@@ -37,6 +42,11 @@
     <File>C:/Users/Redes-20/FROGGER/ROGGER/ROGGER/Content/Tronco_Mediano.png</File>
   </SourceFiles>
   <DestFiles>
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
     <File xsi:nil="true" />
     <File xsi:nil="true" />
     <File xsi:nil="true" />

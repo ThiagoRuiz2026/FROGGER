@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ROGGER")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ddfe16e9e42537fc082a79c3f63a358ed663743a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+95e5f3b4e443b303eade5cb90078bd14bd5647b1")]
 [assembly: System.Reflection.AssemblyProductAttribute("ROGGER")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ROGGER")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

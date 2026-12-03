@@ -15,6 +15,9 @@ public class Sprites
     public Texture2D RocaGrande, RocaPequena, Arbusto;
     public Texture2D FlorAmarilla, FlorBlanca, FlorRoja;
 
+    public Texture2D BotonJugar, BotonLogro, BotonSalir;
+    public Texture2D PantallaInicio;
+
     public Sprites(ContentManager content)
     {
         Sapo1 = content.Load<Texture2D>("Sapo1");
@@ -55,6 +58,11 @@ public class Sprites
         FlorAmarilla = content.Load<Texture2D>("flores_amarilla");
         FlorBlanca = content.Load<Texture2D>("flores_blancas");
         FlorRoja = content.Load<Texture2D>("flores_roja");
+
+        BotonJugar = content.Load<Texture2D>("boton_jugar");
+        BotonLogro = content.Load<Texture2D>("boton_logro");
+        BotonSalir = content.Load<Texture2D>("boton_salir");
+        PantallaInicio = content.Load<Texture2D>("pantalla_inicio");
     }
 
     public Texture2D ObtenerSapo(Direccion direccion)
@@ -62,9 +70,10 @@ public class Sprites
         return direccion switch
         {
             Direccion.Abajo => Sapo1,
-            Direccion.Izquierda=> Sapo2,
-            Direccion.derecha=> Sapo3,
-            _ => Sapo4
+            Direccion.derecha => Sapo2,
+            Direccion.Izquierda => Sapo3,
+            Direccion.Arriba => Sapo4,
+            _ => Sapo1
         };
     }
 

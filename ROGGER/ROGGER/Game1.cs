@@ -27,6 +27,8 @@ public class Game1 : Game
     private readonly GestorArchivos archivos = new();
     private readonly ArbolUsuario arbol = new();
 
+    private readonly PantallaInicio pantallaInicio = new();
+
     private List<PerfilUsuario> usuarios = new();
     private PerfilUsuario usuarioActual;
 
@@ -39,6 +41,7 @@ public class Game1 : Game
 
     private double tiempoJugado;
     private bool datosGuardados;
+    private bool partidaIniciada;
 
     private readonly Random random = new();
 
@@ -82,25 +85,55 @@ public class Game1 : Game
             Ordenamiento.Insercion(usuarios);
         }
 
-        GenerarFilasHasta(30);
-
         base.Initialize();
     }
 
     protected override void LoadContent()
     {
         spriteBatch = new SpriteBatch(GraphicsDevice);
+
         recursos = new GestorRecursos(Content);
+
+        pantallaInicio.Cargar(Content);
     }
 
     protected override void Update(GameTime gameTime)
     {
         KeyboardState teclado = Keyboard.GetState();
 
+        if (!partidaIniciada)
+        {
+            pantallaInicio.Actualizar(
+                Mouse.GetState(),
+                teclado);
+
+            if (pantallaInicio.SalirDelJuego)
+            {
+                GuardarDatos();
+                Exit();
+                return;
+            }
+
+            if (pantallaInicio.IniciarPartida)
+            {
+                partidaIniciada = true;
+                datosGuardados = false;
+
+                GenerarFilasHasta(30);
+            }
+
+            tecladoAnterior = teclado;
+
+            base.Update(gameTime);
+            return;
+        }
+
         if (teclado.IsKeyDown(Keys.Escape))
         {
             GuardarDatos();
-            Exit();
+            partidaIniciada = false;
+
+            base.Update(gameTime);
             return;
         }
 
@@ -351,12 +384,22 @@ public class Game1 : Game
         spriteBatch.Begin(
             samplerState: SamplerState.PointClamp);
 
-        DibujarMundo();
+        if (!partidaIniciada)
+        {
+            pantallaInicio.Dibujar(
+                spriteBatch,
+                usuarioActual.MejorDistancia,
+                usuarioActual.TotalMuertes + muertes);
+        }
+        else
+        {
+            DibujarMundo();
 
-        jugador.Dibujar(
-            spriteBatch,
-            recursos.Sprites.ObtenerSapo(jugador.Direccion),
-            camara.Posicion);
+            jugador.Dibujar(
+                spriteBatch,
+                recursos.Sprites.ObtenerSapo(jugador.Direccion),
+                camara.Posicion);
+        }
 
         spriteBatch.End();
 
@@ -412,14 +455,12 @@ public class Game1 : Game
         return carril.Tipo switch
         {
             TipoCarril.Agua =>
-                ((carril.Fila % 2 == 0)
+                carril.Fila % 2 == 0
                     ? recursos.Sprites.Agua1
-                    : recursos.Sprites.Agua2),
+                    : recursos.Sprites.Agua2,
 
             TipoCarril.Calle => recursos.Sprites.Calle,
-
             TipoCarril.Ladrillo => recursos.Sprites.Ladrillo,
-
             _ => recursos.Sprites.Pasto
         };
     }
@@ -456,8 +497,7 @@ public class Game1 : Game
 
     private void DibujarLineasCalle(float y)
     {
-        Texture2D linea =
-            recursos.Sprites.Linea1;
+        Texture2D linea = recursos.Sprites.Linea1;
 
         for (int x = 0; x < AnchoMundo; x += 128)
         {
@@ -557,3 +597,7 @@ public class Game1 : Game
         base.OnExiting(sender, args);
     }
 }
+
+
+
+

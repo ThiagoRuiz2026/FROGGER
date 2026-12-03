@@ -15,3 +15,4 @@ public class PerfilUsuario
 
     public double TiempoJugadoSegundos { get; set; }
 }
+

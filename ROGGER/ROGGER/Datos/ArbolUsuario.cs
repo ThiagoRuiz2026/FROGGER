@@ -25,7 +25,7 @@ public class ArbolUsuario
             StringComparison.OrdinalIgnoreCase);
 
         if (comparacion < 0)
-            actual.Izquierda = InsertarRecursivo(
+            actual.Izquierda= InsertarRecursivo(
                 actual.Izquierda, usuario);
 
         else if (comparacion > 0)

@@ -55,3 +55,8 @@ C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\obj\Debug\net8.0-windows\refint\ROGGER.d
 C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\obj\Debug\net8.0-windows\ROGGER.pdb
 C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\obj\Debug\net8.0-windows\ROGGER.genruntimeconfig.cache
 C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\obj\Debug\net8.0-windows\ref\ROGGER.dll
+C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\bin\Debug\net8.0-windows\Content\boton_jugar.xnb
+C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\bin\Debug\net8.0-windows\Content\boton_logro.xnb
+C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\bin\Debug\net8.0-windows\Content\boton_salir.xnb
+C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\bin\Debug\net8.0-windows\Content\pantalla_inicio.xnb
+C:\Users\Redes-20\FROGGER\ROGGER\ROGGER\bin\Debug\net8.0-windows\Content\Fuente.xnb
