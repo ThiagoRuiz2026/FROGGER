@@ -1,2 +1,1 @@
-# FROGGER
-trabajo recuperatorio
+hoy agrege la pantalla de inicio mas sus respectivos que serian los logros, en el, encontras cuanto tiempo estuviste vivo y cuantas veces moriste teniendo en cuenta que tambien te dice tu distancia mayor recorrida
