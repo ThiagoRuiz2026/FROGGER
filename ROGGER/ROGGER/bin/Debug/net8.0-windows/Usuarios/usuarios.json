@@ -1,5 +1,15 @@
 [
   {
+    "Nombre": "Redes-04",
+    "HighScore": 856,
+    "MejorDistancia": 28,
+    "TotalSaltos": 337,
+    "TotalCarriles": 194,
+    "TotalMuertes": 10,
+    "PartidasJugadas": 2,
+    "TiempoJugadoSegundos": 110.43354890495539
+  },
+  {
     "Nombre": "Redes-20",
     "HighScore": 1362,
     "MejorDistancia": 44,

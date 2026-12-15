@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using ROGGER.BaseDatos;
 using ROGGER.Datos;
 using ROGGER.Entidades;
 using ROGGER.Mundo;
@@ -26,6 +28,7 @@ public class Game1 : Game
 
     private readonly GestorArchivos archivos = new();
     private readonly ArbolUsuario arbol = new();
+    private readonly GestorBaseDatos gestorBD = new();
 
     private readonly PantallaInicio pantallaInicio = new();
 
@@ -40,6 +43,7 @@ public class Game1 : Game
     private int muertes;
 
     private double tiempoJugado;
+
     private bool datosGuardados;
     private bool partidaIniciada;
 
@@ -109,7 +113,6 @@ public class Game1 : Game
 
             if (pantallaInicio.SalirDelJuego)
             {
-                GuardarDatos();
                 Exit();
                 return;
             }
@@ -154,9 +157,7 @@ public class Game1 : Game
         foreach (Carril carril in mapa.Carriles)
         {
             foreach (ObjetoMovil objeto in carril.Objetos)
-            {
                 objeto.Actualizar(delta, AnchoMundo);
-            }
         }
 
         camara.Seguir(jugador.Y);
@@ -193,7 +194,6 @@ public class Game1 : Game
         while (ultimaFilaGenerada < filaObjetivo)
         {
             ultimaFilaGenerada++;
-
             cola.Agregar(ultimaFilaGenerada);
         }
 
@@ -296,79 +296,56 @@ public class Game1 : Game
 
         if (eleccion == 0)
         {
-            carril.Objetos.Add(
-                new Tronco(
-                    TipoObjeto.TroncoCorto,
-                    -120,
-                    ObtenerYFila(fila),
-                    130,
-                    velocidad,
-                    sentido));
+            carril.Objetos.Add(new Tronco(
+                TipoObjeto.TroncoCorto, -120,
+                ObtenerYFila(fila), 130, velocidad, sentido));
 
-            carril.Objetos.Add(
-                new Tronco(
-                    TipoObjeto.TroncoCorto,
-                    400,
-                    ObtenerYFila(fila),
-                    130,
-                    velocidad,
-                    sentido));
+            carril.Objetos.Add(new Tronco(
+                TipoObjeto.TroncoCorto, 400,
+                ObtenerYFila(fila), 130, velocidad, sentido));
         }
         else if (eleccion == 1)
         {
-            carril.Objetos.Add(
-                new Tronco(
-                    TipoObjeto.TroncoMediano,
-                    -180,
-                    ObtenerYFila(fila),
-                    210,
-                    velocidad,
-                    sentido));
+            carril.Objetos.Add(new Tronco(
+                TipoObjeto.TroncoMediano, -180,
+                ObtenerYFila(fila), 210, velocidad, sentido));
         }
         else if (eleccion == 2)
         {
-            carril.Objetos.Add(
-                new Tronco(
-                    TipoObjeto.TroncoLargo,
-                    -250,
-                    ObtenerYFila(fila),
-                    300,
-                    velocidad,
-                    sentido));
+            carril.Objetos.Add(new Tronco(
+                TipoObjeto.TroncoLargo, -250,
+                ObtenerYFila(fila), 300, velocidad, sentido));
         }
         else if (eleccion == 3)
         {
             for (int i = 0; i < 3; i++)
             {
-                carril.Objetos.Add(
-                    new Tortuga(
-                        i * 100,
-                        ObtenerYFila(fila),
-                        velocidad,
-                        sentido));
+                carril.Objetos.Add(new Tortuga(
+                    i * 100,
+                    ObtenerYFila(fila),
+                    velocidad,
+                    sentido));
             }
         }
         else
         {
-            carril.Objetos.Add(
-                new Cocodrilo(
-                    -180,
-                    ObtenerYFila(fila),
-                    220,
-                    velocidad,
-                    sentido));
+            carril.Objetos.Add(new Cocodrilo(
+                -180,
+                ObtenerYFila(fila),
+                220,
+                velocidad,
+                sentido));
         }
 
         if (fila % 5 == 0)
         {
-            carril.Objetos.Add(
-                new Tronco(
-                    TipoObjeto.Nenufar,
-                    random.Next(0, 650),
-                    ObtenerYFila(fila),
-                    Celda,
-                    velocidad,
-                    sentido));
+            carril.Objetos.Add(new Tronco(
+                TipoObjeto.Nenufar,
+                random.Next(0, 650),
+                ObtenerYFila(fila),
+                Celda,
+                velocidad,
+                sentido));
         }
     }
 
@@ -408,23 +385,16 @@ public class Game1 : Game
 
     private void DibujarMundo()
     {
-        foreach (Carril carril in mapa.Carriles
-                     .OrderBy(c => c.Fila))
+        foreach (Carril carril in mapa.Carriles.OrderBy(c => c.Fila))
         {
             float y = ObtenerYFila(carril.Fila) -
                       camara.Posicion.Y;
 
-            Texture2D terreno = ObtenerTexturaTerreno(
-                carril,
-                y);
+            Texture2D terreno = ObtenerTexturaTerreno(carril, y);
 
             spriteBatch.Draw(
                 terreno,
-                new Rectangle(
-                    0,
-                    (int)y,
-                    AnchoMundo,
-                    Celda),
+                new Rectangle(0, (int)y, AnchoMundo, Celda),
                 Color.White);
 
             if (carril.Tipo == TipoCarril.Calle)
@@ -465,8 +435,7 @@ public class Game1 : Game
         };
     }
 
-    private Texture2D ObtenerTexturaObjeto(
-        ObjetoMovil objeto)
+    private Texture2D ObtenerTexturaObjeto(ObjetoMovil objeto)
     {
         if (objeto is Vehiculo vehiculo)
             return recursos.Sprites.ObtenerObjeto(vehiculo.Tipo);
@@ -503,11 +472,7 @@ public class Game1 : Game
         {
             spriteBatch.Draw(
                 linea,
-                new Rectangle(
-                    x,
-                    (int)y + 30,
-                    64,
-                    6),
+                new Rectangle(x, (int)y + 30, 64, 6),
                 Color.White);
         }
     }
@@ -562,7 +527,7 @@ public class Game1 : Game
 
     private void GuardarDatos()
     {
-        if (datosGuardados || usuarioActual == null)
+        if (datosGuardados || usuarioActual == null || !partidaIniciada)
             return;
 
         datosGuardados = true;
@@ -576,17 +541,33 @@ public class Game1 : Game
             distanciaMaxima);
 
         usuarioActual.TotalSaltos += jugador.Saltos;
-
-        usuarioActual.TotalCarriles +=
-            jugador.CarrilesSuperados;
-
+        usuarioActual.TotalCarriles += jugador.CarrilesSuperados;
         usuarioActual.TotalMuertes += muertes;
-
         usuarioActual.PartidasJugadas++;
-
         usuarioActual.TiempoJugadoSegundos += tiempoJugado;
 
         archivos.GuardarUsuarios(usuarios);
+
+        try
+        {
+            gestorBD.GuardarUsuario(
+                usuarioActual.Nombre,
+                usuarioActual.HighScore,
+                usuarioActual.MejorDistancia);
+
+            gestorBD.GuardarPartida(
+                usuarioActual.Nombre,
+                puntaje,
+                (int)Math.Round(tiempoJugado),
+                jugador.CarrilesSuperados,
+                jugador.Saltos,
+                muertes);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(
+                "Error al guardar en MySQL: " + ex.Message);
+        }
     }
 
     protected override void OnExiting(
@@ -597,7 +578,4 @@ public class Game1 : Game
         base.OnExiting(sender, args);
     }
 }
-
-
-
 

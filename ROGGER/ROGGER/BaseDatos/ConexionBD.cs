@@ -1,12 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using MySql.Data.MySqlClient;
 
-namespace ROGGER.BaseDatos
+namespace ROGGER.BaseDatos;
+
+public static class ConexionBD
 {
-    internal class ConexionBD
+    private const string
+        CadenaConexion = "Server=localhost;" +
+        "Port=3306;" +
+        "DataBAse=frogger_db;" +
+        "Uid=root;" +
+        "Pwd;" +
+        "SslMode=None;";
+
+public static MySqlConnection ObtenerConexion()
     {
+        return new
+            MySqlConnection(CadenaConexion);
+
     }
 }
