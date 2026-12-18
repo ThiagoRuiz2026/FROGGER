@@ -40,6 +40,8 @@ public class GestorArchivos
 
     public void GuardarUsuarios(List<PerfilUsuario> usuarios)
     {
+        Ordenamiento.Insercion(usuarios);
+
         string json = JsonSerializer.Serialize(
             usuarios,
             new JsonSerializerOptions
@@ -49,18 +51,23 @@ public class GestorArchivos
 
         File.WriteAllText(RutaArchivo, json);
 
-        string rutaTxt = Path.Combine(carpeta, "usuarios.txt");
+        string rutaTxt =
+            Path.Combine(carpeta, "usuarios.txt");
 
         using StreamWriter escritor = new(rutaTxt);
 
         foreach (PerfilUsuario usuario in usuarios)
         {
             escritor.WriteLine(
-                $"{usuario.Nombre};{usuario.HighScore};" +
-                $"{usuario.MejorDistancia};{usuario.TotalSaltos};" +
-                $"{usuario.TotalCarriles};{usuario.TotalMuertes};" +
+                $"{usuario.Nombre};" +
+                $"{usuario.HighScore};" +
+                $"{usuario.MejorDistancia};" +
+                $"{usuario.TotalSaltos};" +
+                $"{usuario.TotalCarriles};" +
+                $"{usuario.TotalMuertes};" +
                 $"{usuario.PartidasJugadas};" +
                 $"{usuario.TiempoJugadoSegundos}");
         }
     }
 }
+

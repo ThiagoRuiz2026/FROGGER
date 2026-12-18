@@ -5,17 +5,16 @@ namespace ROGGER.BaseDatos;
 public static class ConexionBD
 {
     private const string
-        CadenaConexion = "Server=localhost;" +
+        CadenaConexion = "Server=Localhost;" +
         "Port=3306;" +
-        "DataBAse=frogger_db;" +
+        "Database=frogger_db;" +
         "Uid=root;" +
-        "Pwd;" +
+        "pwd=;" +
         "SslMode=None;";
 
-public static MySqlConnection ObtenerConexion()
+    public static MySqlConnection
+        ObtenerConexion()
     {
-        return new
-            MySqlConnection(CadenaConexion);
-
+        return new MySqlConnection(CadenaConexion);
     }
 }

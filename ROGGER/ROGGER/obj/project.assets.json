@@ -5502,24 +5502,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Redes-04\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "C:\\Users\\Redes-20\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Redes-04\\FROGGER\\ROGGER\\ROGGER\\ROGGER.csproj",
+      "projectUniqueName": "C:\\Users\\Redes-20\\FROGGER\\ROGGER\\ROGGER\\ROGGER.csproj",
       "projectName": "ROGGER",
-      "projectPath": "C:\\Users\\Redes-04\\FROGGER\\ROGGER\\ROGGER\\ROGGER.csproj",
-      "packagesPath": "C:\\Users\\Redes-04\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Redes-04\\FROGGER\\ROGGER\\ROGGER\\obj\\",
+      "projectPath": "C:\\Users\\Redes-20\\FROGGER\\ROGGER\\ROGGER\\ROGGER.csproj",
+      "packagesPath": "C:\\Users\\Redes-20\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Redes-20\\FROGGER\\ROGGER\\ROGGER\\obj\\",
       "projectStyle": "PackageReference",
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
-        "C:\\Users\\Redes-04\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Users\\Redes-20\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -5583,7 +5578,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.321/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.311/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

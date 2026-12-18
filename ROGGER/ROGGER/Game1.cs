@@ -42,6 +42,9 @@ public class Game1 : Game
     private int puntaje;
     private int muertes;
 
+    private int saltosIniciales;
+    private int carrilesIniciales;
+
     private double tiempoJugado;
 
     private bool datosGuardados;
@@ -67,29 +70,44 @@ public class Game1 : Game
 
     protected override void Initialize()
     {
-        usuarios = archivos.CargarUsuarios();
+        CargarUsuarios();
+
+        base.Initialize();
+    }
+
+    private void CargarUsuarios()
+    {
+        List<PerfilUsuario> usuariosLocales =
+            archivos.CargarUsuarios();
+
+        try
+        {
+            usuarios = gestorBD.ObtenerUsuarios();
+
+            foreach (PerfilUsuario local in usuariosLocales)
+            {
+                bool existe = usuarios.Exists(
+                    u => string.Equals(
+                        u.Nombre,
+                        local.Nombre,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (!existe)
+                    usuarios.Add(local);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(
+                "No se pudo conectar con MySQL: " + ex.Message);
+
+            usuarios = usuariosLocales;
+        }
 
         Ordenamiento.Insercion(usuarios);
 
         foreach (PerfilUsuario usuario in usuarios)
             arbol.Insertar(usuario);
-
-        usuarioActual = Busqueda.Binaria(
-            usuarios,
-            Environment.UserName);
-
-        if (usuarioActual == null)
-        {
-            usuarioActual = new PerfilUsuario
-            {
-                Nombre = Environment.UserName
-            };
-
-            usuarios.Add(usuarioActual);
-            Ordenamiento.Insercion(usuarios);
-        }
-
-        base.Initialize();
     }
 
     protected override void LoadContent()
@@ -119,10 +137,13 @@ public class Game1 : Game
 
             if (pantallaInicio.IniciarPartida)
             {
-                partidaIniciada = true;
-                datosGuardados = false;
+                IniciarNuevaPartida(
+                    pantallaInicio.NombreIngresado);
 
-                GenerarFilasHasta(30);
+                tecladoAnterior = teclado;
+
+                base.Update(gameTime);
+                return;
             }
 
             tecladoAnterior = teclado;
@@ -140,7 +161,8 @@ public class Game1 : Game
             return;
         }
 
-        float delta = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        float delta =
+            (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         tiempoJugado += delta;
 
@@ -162,7 +184,8 @@ public class Game1 : Game
 
         camara.Seguir(jugador.Y);
 
-        Carril carrilActual = mapa.ObtenerCarril(filaJugador);
+        Carril carrilActual =
+            mapa.ObtenerCarril(filaJugador);
 
         if (!jugador.Saltando)
         {
@@ -187,6 +210,64 @@ public class Game1 : Game
         tecladoAnterior = teclado;
 
         base.Update(gameTime);
+    }
+
+    private void IniciarNuevaPartida(string nombre)
+    {
+        nombre = nombre.Trim();
+
+        if (string.IsNullOrWhiteSpace(nombre))
+            return;
+
+        usuarioActual = arbol.Buscar(nombre);
+
+        if (usuarioActual == null)
+        {
+            usuarioActual = Busqueda.Binaria(
+                usuarios,
+                nombre);
+        }
+
+        if (usuarioActual == null)
+        {
+            usuarioActual = new PerfilUsuario
+            {
+                Nombre = nombre
+            };
+
+            usuarios.Add(usuarioActual);
+            Ordenamiento.Insercion(usuarios);
+            arbol.Insertar(usuarioActual);
+        }
+
+        // Registrar el usuario en MySQL, sea nuevo o existente.
+        try
+        {
+            gestorBD.CrearUsuario(nombre);
+
+            Debug.WriteLine(
+                "Usuario registrado correctamente en MySQL.");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(
+                "ERROR AL REGISTRAR USUARIO: " + ex.Message);
+        }
+
+        jugador.ReiniciarPosicion(CausaMuerte.Ninguna);
+
+        distanciaMaxima = jugador.Fila;
+        puntaje = 0;
+        muertes = 0;
+        tiempoJugado = 0;
+
+        saltosIniciales = jugador.Saltos;
+        carrilesIniciales = jugador.CarrilesSuperados;
+
+        datosGuardados = false;
+        partidaIniciada = true;
+
+        GenerarFilasHasta(30);
     }
 
     private void GenerarFilasHasta(int filaObjetivo)
@@ -363,10 +444,14 @@ public class Game1 : Game
 
         if (!partidaIniciada)
         {
+            PerfilUsuario perfilMostrar =
+                arbol.Buscar(pantallaInicio.NombreIngresado)
+                ?? usuarioActual;
+
             pantallaInicio.Dibujar(
                 spriteBatch,
-                usuarioActual.MejorDistancia,
-                usuarioActual.TotalMuertes + muertes);
+                perfilMostrar,
+                pantallaInicio.NombreIngresado);
         }
         else
         {
@@ -390,7 +475,8 @@ public class Game1 : Game
             float y = ObtenerYFila(carril.Fila) -
                       camara.Posicion.Y;
 
-            Texture2D terreno = ObtenerTexturaTerreno(carril, y);
+            Texture2D terreno =
+                ObtenerTexturaTerreno(carril, y);
 
             spriteBatch.Draw(
                 terreno,
@@ -408,7 +494,8 @@ public class Game1 : Game
 
             foreach (ObjetoMovil objeto in carril.Objetos)
             {
-                Texture2D textura = ObtenerTexturaObjeto(objeto);
+                Texture2D textura =
+                    ObtenerTexturaObjeto(objeto);
 
                 objeto.Dibujar(
                     spriteBatch,
@@ -513,7 +600,8 @@ public class Game1 : Game
         if (carril.Fila % 3 != 0)
             return;
 
-        int columna = Math.Abs(carril.Fila * 7) % Columnas;
+        int columna =
+            Math.Abs(carril.Fila * 7) % Columnas;
 
         spriteBatch.Draw(
             recursos.Sprites.Nenufar2,
@@ -527,10 +615,21 @@ public class Game1 : Game
 
     private void GuardarDatos()
     {
-        if (datosGuardados || usuarioActual == null || !partidaIniciada)
+        if (datosGuardados ||
+            usuarioActual == null ||
+            !partidaIniciada)
             return;
 
         datosGuardados = true;
+
+        int saltosPartida =
+            jugador.Saltos - saltosIniciales;
+
+        int carrilesPartida =
+            jugador.CarrilesSuperados - carrilesIniciales;
+
+        int distanciaPartida =
+            Math.Max(0, distanciaMaxima - 1);
 
         usuarioActual.HighScore = Math.Max(
             usuarioActual.HighScore,
@@ -538,29 +637,25 @@ public class Game1 : Game
 
         usuarioActual.MejorDistancia = Math.Max(
             usuarioActual.MejorDistancia,
-            distanciaMaxima);
+            distanciaPartida);
 
-        usuarioActual.TotalSaltos += jugador.Saltos;
-        usuarioActual.TotalCarriles += jugador.CarrilesSuperados;
+        usuarioActual.TotalSaltos += saltosPartida;
+        usuarioActual.TotalCarriles += carrilesPartida;
         usuarioActual.TotalMuertes += muertes;
         usuarioActual.PartidasJugadas++;
+
         usuarioActual.TiempoJugadoSegundos += tiempoJugado;
 
         archivos.GuardarUsuarios(usuarios);
 
         try
         {
-            gestorBD.GuardarUsuario(
-                usuarioActual.Nombre,
-                usuarioActual.HighScore,
-                usuarioActual.MejorDistancia);
-
             gestorBD.GuardarPartida(
-                usuarioActual.Nombre,
+                usuarioActual,
                 puntaje,
                 (int)Math.Round(tiempoJugado),
-                jugador.CarrilesSuperados,
-                jugador.Saltos,
+                carrilesPartida,
+                saltosPartida,
                 muertes);
         }
         catch (Exception ex)
@@ -575,6 +670,7 @@ public class Game1 : Game
         Microsoft.Xna.Framework.ExitingEventArgs args)
     {
         GuardarDatos();
+
         base.OnExiting(sender, args);
     }
 }

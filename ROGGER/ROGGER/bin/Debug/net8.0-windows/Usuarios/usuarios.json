@@ -1,5 +1,65 @@
 [
   {
+    "Nombre": "carlos",
+    "HighScore": 466,
+    "MejorDistancia": 15,
+    "TotalSaltos": 153,
+    "TotalCarriles": 76,
+    "TotalMuertes": 11,
+    "PartidasJugadas": 1,
+    "TiempoJugadoSegundos": 38.76674234122038
+  },
+  {
+    "Nombre": "claudia",
+    "HighScore": 328,
+    "MejorDistancia": 21,
+    "TotalSaltos": 54,
+    "TotalCarriles": 21,
+    "TotalMuertes": 1,
+    "PartidasJugadas": 1,
+    "TiempoJugadoSegundos": 22.38337702676654
+  },
+  {
+    "Nombre": "diego",
+    "HighScore": 234,
+    "MejorDistancia": 14,
+    "TotalSaltos": 42,
+    "TotalCarriles": 21,
+    "TotalMuertes": 2,
+    "PartidasJugadas": 1,
+    "TiempoJugadoSegundos": 12.55002449825406
+  },
+  {
+    "Nombre": "leo",
+    "HighScore": 138,
+    "MejorDistancia": 0,
+    "TotalSaltos": 0,
+    "TotalCarriles": 0,
+    "TotalMuertes": 0,
+    "PartidasJugadas": 1,
+    "TiempoJugadoSegundos": 0.7666681632399559
+  },
+  {
+    "Nombre": "luis",
+    "HighScore": 196,
+    "MejorDistancia": 12,
+    "TotalSaltos": 33,
+    "TotalCarriles": 20,
+    "TotalMuertes": 2,
+    "PartidasJugadas": 1,
+    "TiempoJugadoSegundos": 12.116690319031477
+  },
+  {
+    "Nombre": "pepe",
+    "HighScore": 486,
+    "MejorDistancia": 28,
+    "TotalSaltos": 265,
+    "TotalCarriles": 179,
+    "TotalMuertes": 32,
+    "PartidasJugadas": 14,
+    "TiempoJugadoSegundos": 82.96682862192392
+  },
+  {
     "Nombre": "Redes-04",
     "HighScore": 856,
     "MejorDistancia": 28,
@@ -12,11 +72,31 @@
   {
     "Nombre": "Redes-20",
     "HighScore": 1362,
-    "MejorDistancia": 44,
-    "TotalSaltos": 1380,
-    "TotalCarriles": 660,
-    "TotalMuertes": 44,
-    "PartidasJugadas": 10,
-    "TiempoJugadoSegundos": 670.2346416637301
+    "MejorDistancia": 60,
+    "TotalSaltos": 1504,
+    "TotalCarriles": 725,
+    "TotalMuertes": 45,
+    "PartidasJugadas": 11,
+    "TiempoJugadoSegundos": 710.968054510653
+  },
+  {
+    "Nombre": "thiago",
+    "HighScore": 982,
+    "MejorDistancia": 30,
+    "TotalSaltos": 336,
+    "TotalCarriles": 232,
+    "TotalMuertes": 10,
+    "PartidasJugadas": 1,
+    "TiempoJugadoSegundos": 102.98353436216712
+  },
+  {
+    "Nombre": "traverzo",
+    "HighScore": 238,
+    "MejorDistancia": 10,
+    "TotalSaltos": 30,
+    "TotalCarriles": 16,
+    "TotalMuertes": 1,
+    "PartidasJugadas": 1,
+    "TiempoJugadoSegundos": 8.900017373263836
   }
 ]

@@ -10,6 +10,7 @@ public static class Ordenamiento
         for (int i = 1; i < usuarios.Count; i++)
         {
             PerfilUsuario actual = usuarios[i];
+
             int j = i - 1;
 
             while (j >= 0 &&
@@ -47,3 +48,4 @@ public static class Ordenamiento
         }
     }
 }
+

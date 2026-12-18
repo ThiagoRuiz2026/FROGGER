@@ -25,7 +25,7 @@ public class ArbolUsuario
             StringComparison.OrdinalIgnoreCase);
 
         if (comparacion < 0)
-            actual.Izquierda= InsertarRecursivo(
+            actual.Izquierda = InsertarRecursivo(
                 actual.Izquierda, usuario);
 
         else if (comparacion > 0)
@@ -67,7 +67,9 @@ public class ArbolUsuario
     public List<PerfilUsuario> ObtenerOrdenados()
     {
         List<PerfilUsuario> resultado = new();
+
         RecorrerEnOrden(raiz, resultado);
+
         return resultado;
     }
 
@@ -79,7 +81,10 @@ public class ArbolUsuario
             return;
 
         RecorrerEnOrden(actual.Izquierda, resultado);
+
         resultado.Add(actual.Usuario);
+
         RecorrerEnOrden(actual.Derecha, resultado);
     }
 }
+
